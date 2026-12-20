@@ -157,16 +157,6 @@
   .empty strong { display: block; font-size: 1.25rem; letter-spacing: -.01em; }
   .empty span { color: var(--ink-soft); }
 
-  /* ---------- phone alerts ---------- */
-  .alerts { margin-top: 32px; color: var(--on-lagoon-soft); }
-  .alerts summary { cursor: pointer; font-weight: 600; color: var(--on-lagoon); width: fit-content; }
-  .alerts-body { margin-top: 14px; display: grid; gap: 12px; max-width: 52ch; }
-  .alerts p { margin: 0; }
-  .topic-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  code { font: 600 .95rem ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bone); color: var(--ink);
-         padding: 8px 12px; border-radius: 10px; overflow-wrap: anywhere; user-select: all; }
-  .alerts .btn.ghost { color: var(--on-lagoon); border-color: rgba(234, 227, 209, .4); }
-  .alerts .btn.ghost:hover { border-color: var(--on-lagoon); }
 
   @media (max-width: 520px) {
     main { padding: 16px 16px 56px; }
@@ -186,7 +176,7 @@
   <section id="auth" class="auth hidden">
     <header class="bar"><span class="brand">Smran</span></header>
     <h1 class="auth-head">Deadlines stay loud until the work is done.</h1>
-    <p class="auth-sub">Get a phone alert for every task. The reminders keep coming after the due date, until you mark it done.</p>
+    <p class="auth-sub">Track every task with a live countdown. Overdue tasks stay on top until you mark them done.</p>
     <form id="authForm" class="sheet sheet-form">
       <label class="field">Email
         <input id="email" type="email" autocomplete="email" required>
@@ -245,22 +235,13 @@
         <label class="field hidden" id="everyWrap">Days between repeats
           <input id="everyDays" type="number" min="1" value="3">
         </label>
-        <button class="btn loud wide" type="submit">Add task</button>
+        <button id="saveBtn" class="btn loud wide" type="submit">Add task</button>
+        <button id="cancelEdit" class="btn ghost wide hidden" type="button">Cancel edit</button>
         <div id="appMsg" class="msg wide" role="alert"></div>
       </form>
       <div id="list"></div>
     </div>
 
-    <details class="alerts">
-      <summary>Phone alerts</summary>
-      <div class="alerts-body">
-        <p>Install the ntfy app and subscribe to this topic. Keep it private: anyone who has it can read your reminders.</p>
-        <div class="topic-row">
-          <code id="topic">Loading</code>
-          <button id="copyTopic" class="btn ghost small" type="button">Copy topic</button>
-        </div>
-      </div>
-    </details>
   </section>
 </main>
 
@@ -317,23 +298,10 @@ async function showApp(session) {
   $("auth").classList.add("hidden");
   $("app").classList.remove("hidden");
   $("who").textContent = session.user.email;
-  await Promise.all([loadProfile(), loadTasks()]);
+  await loadTasks();
   clearInterval(timer);
   timer = setInterval(render, 60000);
 }
-
-async function loadProfile() {
-  const { data, error } = await sb.from("profiles").select("ntfy_topic").maybeSingle();
-  $("topic").textContent = error || !data ? "Not available. Run supabase.sql in your Supabase project." : data.ntfy_topic;
-}
-
-$("copyTopic").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("topic").textContent);
-    $("copyTopic").textContent = "Copied";
-    setTimeout(() => ($("copyTopic").textContent = "Copy topic"), 1800);
-  } catch { /* clipboard blocked: topic text is selectable */ }
-};
 
 /* ---------- tasks ---------- */
 async function loadTasks() {
@@ -396,8 +364,6 @@ function complete(t) {
     return patch(t, {
       deadline: nextDeadline(t),
       status: "pending",
-      last_reminded: null,
-      snooze_until: null,
       done_count: (t.done_count || 0) + 1,
     });
   }
@@ -542,14 +508,13 @@ function taskRow(t) {
   const actions = el("div", "actions");
   if (s !== "done") {
     actions.append(
-      btn(t.repeat !== "none" ? "Done, schedule next" : "Done", "solid", () => complete(t)),
-      btn("Snooze 6 hours", "ghost", () =>
-        patch(t, { snooze_until: new Date(Date.now() + 6 * 36e5).toISOString() }))
+      btn(t.repeat !== "none" ? "Done, schedule next" : "Done", "solid", () => complete(t))
     );
   } else {
     actions.append(btn("Reopen", "ghost", () => patch(t, { status: "pending", done_at: null })));
   }
   actions.append(
+    btn("Edit", "ghost", () => startEdit(t)),
     btn("Move to group", "ghost", () => {
       const g = (prompt("Move to group:", gname(t)) || "").trim().slice(0, 40);
       if (g && g !== gname(t)) patch(t, { group_name: g });
@@ -559,6 +524,7 @@ function taskRow(t) {
       const { error } = await sb.from("tasks").delete().eq("id", t.id);
       if (error) return setMsg($("appMsg"), error.message);
       tasks = tasks.filter((x) => x.id !== t.id);
+      if (editingId === t.id) stopEdit();
       render();
     })
   );
@@ -595,7 +561,7 @@ function render() {
 
   if (!tasks.length) {
     const empty = el("div", "empty");
-    empty.append(el("strong", null, "No tasks yet"), el("span", null, "Add one above. You will get reminders until you mark it done."));
+    empty.append(el("strong", null, "No tasks yet"), el("span", null, "Add one above. Overdue tasks stay on top until you mark them done."));
     list.append(empty);
   }
 }
@@ -604,18 +570,67 @@ $("repeat").onchange = () => {
   $("everyWrap").classList.toggle("hidden", $("repeat").value !== "custom");
 };
 
+/* ---------- edit ---------- */
+let editingId = null;
+
+// ISO string -> value for <input type="datetime-local"> in local time
+function toLocalInput(iso) {
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function startEdit(t) {
+  editingId = t.id;
+  $("title").value = t.title;
+  $("group").value = gname(t);
+  $("deadline").value = toLocalInput(t.deadline);
+  $("repeat").value = t.repeat;
+  $("everyDays").value = t.every_days || 1;
+  $("everyWrap").classList.toggle("hidden", t.repeat !== "custom");
+  $("saveBtn").textContent = "Save changes";
+  $("cancelEdit").classList.remove("hidden");
+  setMsg($("appMsg"), "Editing: change anything, then save.", true);
+  $("add").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("title").focus();
+}
+
+function stopEdit() {
+  editingId = null;
+  $("add").reset();
+  $("everyWrap").classList.add("hidden");
+  $("saveBtn").textContent = "Add task";
+  $("cancelEdit").classList.add("hidden");
+  setMsg($("appMsg"), "");
+}
+
+$("cancelEdit").onclick = stopEdit;
+
 $("add").onsubmit = async (e) => {
   e.preventDefault();
   setMsg($("appMsg"), "");
   const deadline = new Date($("deadline").value);
-  const { data, error } = await sb.from("tasks").insert({
+  const fields = {
     title: $("title").value.trim(),
     group_name: $("group").value.trim().slice(0, 40) || "General",
     deadline: deadline.toISOString(),
     repeat: $("repeat").value,
     every_days: Math.max(1, parseInt($("everyDays").value, 10) || 1),
     anchor_day: deadline.getDate(),
-  }).select().single();
+  };
+
+  if (editingId) {
+    const t = tasks.find((x) => x.id === editingId);
+    if (!t) return stopEdit();
+    const { error } = await sb.from("tasks").update(fields).eq("id", t.id);
+    if (error) return setMsg($("appMsg"), error.message);
+    Object.assign(t, fields);
+    stopEdit();
+    setMsg($("appMsg"), "Saved.", true);
+    return render();
+  }
+
+  const { data, error } = await sb.from("tasks").insert(fields).select().single();
   if (error) return setMsg($("appMsg"), error.message);
   tasks.push(data);
   $("title").value = "";
