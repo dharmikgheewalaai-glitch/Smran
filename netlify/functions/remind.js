@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { buildMessage } from "../lib/messages.js";
 
-const BRAND = "StillNotDone"; // shown at the start of every push title
+const BRAND = "Smran"; // shown at the start of every push title
 
 // Runs every hour (UTC cron). Pings every user's pending tasks to their own ntfy topic.
 export const config = { schedule: "0 * * * *" };

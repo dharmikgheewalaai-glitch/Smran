@@ -1,4 +1,4 @@
-# StillNotDone (multi-user task reminder)
+# Smran (multi-user task reminder)
 
 Sign up / sign in. Each user has own tasks. Tasks nag until marked done. Overdue keeps pinging. Repeating tasks supported.
 
