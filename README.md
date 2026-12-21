@@ -37,7 +37,7 @@ Each task has **Urgency** and **Importance**, both set to **Auto** by default, p
 
 - **Urgency**: Auto, Urgent, Not urgent. **Urgency cutoff**: None, 3, 7, 15, 30 or 45 days. Default None.
 - **Importance**: Auto, Important, Not important. **Importance cutoff**: None, 7, 15, 30, 45 or 60 days. Default None.
-- On **Auto**, the task turns urgent (or important) when fewer days than the cutoff are left. Overdue tasks always pass. **None** means it never changes by itself, so the task stays not urgent (or not important). Because both cutoffs default to None, a new task on Auto lands in Eliminate until you pick a cutoff or set Urgent or Important by hand.
+- On **Auto**, the task turns urgent (or important) when its whole days left are equal to or less than the cutoff. 3d 5h left counts as 3 days. Overdue tasks always pass. **None** means it never changes by itself, so the task stays not urgent (or not important). Because both cutoffs default to None, a new task on Auto lands in Eliminate until you pick a cutoff or set Urgent or Important by hand.
 - Pick Urgent / Not urgent / Important / Not important to fix a task by hand. The matching cutoff is then ignored and greyed out.
 - Do now = urgent and important. Delegate = urgent, not important. Schedule = important, not urgent. Eliminate = neither.
 

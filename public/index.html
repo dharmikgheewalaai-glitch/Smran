@@ -299,7 +299,7 @@
             <option value="normal">Not urgent</option>
           </select>
         </label>
-        <label class="field s-3" title="With Urgency on Auto: the task turns urgent when fewer days than this are left."><span>Urgency cutoff</span>
+        <label class="field s-3" title="With Urgency on Auto: the task turns urgent when its days left are equal to or less than this."><span>Urgency cutoff</span>
           <select id="urgencyCutoff">
             <option value="none" selected>None</option>
             <option value="3">3 days</option>
@@ -316,7 +316,7 @@
             <option value="normal">Not important</option>
           </select>
         </label>
-        <label class="field s-3" title="With Importance on Auto: the task turns important when fewer days than this are left."><span>Importance cutoff</span>
+        <label class="field s-3" title="With Importance on Auto: the task turns important when its days left are equal to or less than this."><span>Importance cutoff</span>
           <select id="importanceCutoff">
             <option value="none" selected>None</option>
             <option value="7">7 days</option>
@@ -326,7 +326,7 @@
             <option value="60">60 days</option>
           </select>
         </label>
-        <p class="hint s-12">Auto: a task turns urgent or important when fewer days than the cutoff are left. None means it never changes by itself.</p>
+        <p class="hint s-12">Auto: a task turns urgent or important when its days left are equal to or less than the cutoff. None means it never changes by itself.</p>
 
         <button id="saveBtn" class="btn loud s-12" type="submit">Add Task</button>
         <button id="cancelEdit" class="btn ghost s-12 hidden" type="button">Cancel edit</button>
@@ -549,12 +549,13 @@ function complete(t) {
 }
 
 /* ---------- matrix ---------- */
-// Auto = compare days left with the cutoff. Overdue tasks have negative days left, so they always pass.
+// Auto = whole days left (same number the countdown shows) is equal to or less than the cutoff.
+// 3d 5h left counts as 3 days. Overdue tasks have negative days left, so they always pass.
 // Cutoff null = "None": never changes by itself. Cutoff missing (database not updated yet) = default.
 const daysLeft = (t) => (new Date(t.deadline) - Date.now()) / 864e5;
 function autoHit(t, cutoff, dflt) {
   const c = cutoff === undefined ? dflt : cutoff;
-  return c !== null && daysLeft(t) < c;
+  return c !== null && Math.floor(daysLeft(t)) <= c;
 }
 function isUrgent(t) {
   if (t.urgency === "urgent") return true;
