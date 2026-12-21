@@ -127,7 +127,10 @@
   .panel-title { display: flex; align-items: center; gap: 9px; font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
   .panel-title .ic { color: var(--gold); }
   .add { margin-top: 16px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; align-items: end; }
-  .s-8 { grid-column: span 8; } .s-4 { grid-column: span 4; } .s-3 { grid-column: span 3; } .s-12 { grid-column: 1 / -1; }
+  .s-9 { grid-column: span 9; } .s-3 { grid-column: span 3; } .s-12 { grid-column: 1 / -1; }
+  .row-start { grid-column: 1 / span 3; }
+  .hint { color: var(--muted); font-size: .84rem; }
+  .field input:disabled, .field select:disabled { opacity: .45; cursor: not-allowed; }
   .add .btn.loud { padding: 15px 20px; font-size: 1.02rem; }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 22px; }
@@ -180,7 +183,8 @@
 
   @media (max-width: 960px) {
     .auth-grid { grid-template-columns: 1fr; gap: 40px; }
-    .s-8 { grid-column: span 12; } .s-4 { grid-column: span 6; } .s-3 { grid-column: span 6; }
+    .s-9 { grid-column: span 12; } .s-3 { grid-column: span 6; } .row-start { grid-column: auto / span 6; }
+    .f-wide { grid-column: span 12; }
   }
   @media (max-width: 760px) {
     .matrix { grid-template-columns: 1fr; }
@@ -189,9 +193,8 @@
   }
   @media (max-width: 520px) {
     main { padding: 16px 16px 56px; }
-    .s-4 { grid-column: span 12; }
-    .s-3 { grid-column: span 6; }
     .panel { padding: 16px; }
+    .field input, .field select { padding-left: 12px; padding-right: 8px; }
     .card { padding: 26px 20px 22px; }
   }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
@@ -264,12 +267,13 @@
     <section class="panel">
       <h2 class="panel-title"><svg class="ic"><use href="#i-bolt"/></svg>Add new task with deadline</h2>
       <form id="add" class="add">
-        <label class="field s-8"><span>Task</span>
+        <label class="field s-9"><span>Task</span>
           <input id="title" placeholder="What needs to get done?" required>
         </label>
-        <label class="field s-4"><span>Due</span>
+        <label class="field s-3 f-wide"><span>Due</span>
           <input id="deadline" type="datetime-local" required>
         </label>
+
         <label class="field s-3"><span>Group</span>
           <input id="group" list="groupList" placeholder="General" maxlength="40" autocomplete="off">
           <datalist id="groupList"></datalist>
@@ -284,23 +288,47 @@
             <option value="custom">Every N days</option>
           </select>
         </label>
-        <label class="field s-3"><span>Urgency</span>
+        <label class="field s-3 f-wide"><span>Days between repeats</span>
+          <input id="everyDays" type="number" min="1" value="3" disabled>
+        </label>
+
+        <label class="field s-3 row-start"><span>Urgency</span>
           <select id="urgency">
-            <option value="auto">Auto, by deadline</option>
+            <option value="auto" selected>Auto</option>
             <option value="urgent">Urgent</option>
             <option value="normal">Not urgent</option>
           </select>
         </label>
-        <label class="field s-3"><span>Importance</span>
-          <select id="important">
-            <option value="yes">Important</option>
-            <option value="no">Not important</option>
+        <label class="field s-3" title="With Urgency on Auto: the task turns urgent when fewer days than this are left."><span>Urgency cutoff</span>
+          <select id="urgencyCutoff">
+            <option value="none">None</option>
+            <option value="3" selected>3 days</option>
+            <option value="7">7 days</option>
+            <option value="15">15 days</option>
+            <option value="30">30 days</option>
+            <option value="45">45 days</option>
           </select>
         </label>
-        <label class="field s-3 hidden" id="everyWrap"><span>Days between repeats</span>
-          <input id="everyDays" type="number" min="1" value="3">
+        <label class="field s-3"><span>Importance</span>
+          <select id="importance">
+            <option value="auto" selected>Auto</option>
+            <option value="important">Important</option>
+            <option value="normal">Not important</option>
+          </select>
         </label>
-        <button id="saveBtn" class="btn loud s-12" type="submit">Add loud task</button>
+        <label class="field s-3" title="With Importance on Auto: the task turns important when fewer days than this are left."><span>Importance cutoff</span>
+          <select id="importanceCutoff">
+            <option value="none">None</option>
+            <option value="7">7 days</option>
+            <option value="15">15 days</option>
+            <option value="30" selected>30 days</option>
+            <option value="45">45 days</option>
+            <option value="60">60 days</option>
+          </select>
+        </label>
+        <p class="hint s-12">Auto: a task turns urgent or important when fewer days than the cutoff are left. None means it never changes by itself.</p>
+
+        <button id="saveBtn" class="btn loud s-12" type="submit">Add Task</button>
         <button id="cancelEdit" class="btn ghost s-12 hidden" type="button">Cancel edit</button>
         <div id="appMsg" class="msg s-12" role="alert"></div>
       </form>
@@ -521,12 +549,22 @@ function complete(t) {
 }
 
 /* ---------- matrix ---------- */
-// Urgency "auto": urgent when overdue or due within a day. Missing columns count as auto and important.
-const isImportant = (t) => t.important !== false;
+// Auto = compare days left with the cutoff. Overdue tasks have negative days left, so they always pass.
+// Cutoff null = "None": never changes by itself. Cutoff missing (database not updated yet) = default.
+const daysLeft = (t) => (new Date(t.deadline) - Date.now()) / 864e5;
+function autoHit(t, cutoff, dflt) {
+  const c = cutoff === undefined ? dflt : cutoff;
+  return c !== null && daysLeft(t) < c;
+}
 function isUrgent(t) {
   if (t.urgency === "urgent") return true;
   if (t.urgency === "normal") return false;
-  return new Date(t.deadline) - Date.now() < 864e5;
+  return autoHit(t, t.urgency_cutoff, 3);
+}
+function isImportant(t) {
+  if (t.importance === "important") return true;
+  if (t.importance === "normal") return false;
+  return autoHit(t, t.importance_cutoff, 30);
 }
 function quadOf(t) {
   const u = isUrgent(t), i = isImportant(t);
@@ -751,9 +789,19 @@ function render() {
 /* ---------- add and edit ---------- */
 let editingId = null;
 
-$("repeat").onchange = () => {
-  $("everyWrap").classList.toggle("hidden", $("repeat").value !== "custom");
-};
+// Days between repeats works only for "Every N days". Cutoffs matter only when the field is on Auto.
+function syncForm() {
+  const custom = $("repeat").value === "custom";
+  $("everyDays").disabled = !custom;
+  $("everyDays").required = custom;
+  $("urgencyCutoff").disabled = $("urgency").value !== "auto";
+  $("importanceCutoff").disabled = $("importance").value !== "auto";
+}
+["repeat", "urgency", "importance"].forEach((id) => { $(id).onchange = syncForm; });
+syncForm();
+
+const cutoffValue = (v, dflt) => (v === undefined ? String(dflt) : v === null ? "none" : String(v));
+const cutoffOf = (id) => ($(id).value === "none" ? null : parseInt($(id).value, 10));
 
 // ISO string -> value for <input type="datetime-local"> in local time
 function toLocalInput(iso) {
@@ -770,8 +818,10 @@ function startEdit(t) {
   $("repeat").value = t.repeat;
   $("everyDays").value = t.every_days || 1;
   $("urgency").value = t.urgency || "auto";
-  $("important").value = isImportant(t) ? "yes" : "no";
-  $("everyWrap").classList.toggle("hidden", t.repeat !== "custom");
+  $("urgencyCutoff").value = cutoffValue(t.urgency_cutoff, 3);
+  $("importance").value = t.importance || "auto";
+  $("importanceCutoff").value = cutoffValue(t.importance_cutoff, 30);
+  syncForm();
   $("saveBtn").textContent = "Save changes";
   $("cancelEdit").classList.remove("hidden");
   setMsg($("appMsg"), "Editing: change anything, then save.", true);
@@ -782,8 +832,8 @@ function startEdit(t) {
 function stopEdit() {
   editingId = null;
   $("add").reset();
-  $("everyWrap").classList.add("hidden");
-  $("saveBtn").textContent = "Add loud task";
+  syncForm();
+  $("saveBtn").textContent = "Add Task";
   $("cancelEdit").classList.add("hidden");
   setMsg($("appMsg"), "");
 }
@@ -799,10 +849,12 @@ $("add").onsubmit = async (e) => {
     group_name: $("group").value.trim().slice(0, 40) || "General",
     deadline: deadline.toISOString(),
     repeat: $("repeat").value,
-    every_days: Math.max(1, parseInt($("everyDays").value, 10) || 1),
+    every_days: $("repeat").value === "custom" ? Math.max(1, parseInt($("everyDays").value, 10) || 1) : 1,
     anchor_day: deadline.getDate(),
     urgency: $("urgency").value,
-    important: $("important").value === "yes",
+    urgency_cutoff: cutoffOf("urgencyCutoff"),
+    importance: $("importance").value,
+    importance_cutoff: cutoffOf("importanceCutoff"),
   };
 
   if (editingId) {
@@ -819,7 +871,7 @@ $("add").onsubmit = async (e) => {
   const { data, error } = await sb.from("tasks").insert(fields).select().single();
   if (error) return setMsg($("appMsg"), dbError(error));
   tasks.push(data);
-  $("title").value = "";
+  stopEdit(); // clears every field back to its default
   if (activeGroup !== "all" && gname(data) !== activeGroup) activeGroup = "all";
   render();
 };
