@@ -22,14 +22,18 @@ begin
   end if;
 end $$;
 
--- Cutoffs in days. NULL means "None". Existing tasks get 3 and 30.
+-- Cutoffs in days. NULL means "None". No default: existing and new tasks start on None.
 alter table public.tasks
   add column if not exists urgency_cutoff int
     check (urgency_cutoff is null or urgency_cutoff in (3, 7, 15, 30, 45));
 
 alter table public.tasks
-  add column if not exists importance_cutoff int default 30
+  add column if not exists importance_cutoff int
     check (importance_cutoff is null or importance_cutoff in (7, 15, 30, 45, 60));
+
+-- If an earlier run gave these columns a default of 3 and 30, remove it. Harmless otherwise.
+alter table public.tasks alter column urgency_cutoff drop default;
+alter table public.tasks alter column importance_cutoff drop default;
 
 -- Needed on newer Supabase projects, harmless on older ones.
 -- Row level security still limits every user to their own rows.

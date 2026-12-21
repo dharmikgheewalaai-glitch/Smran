@@ -301,8 +301,8 @@
         </label>
         <label class="field s-3" title="With Urgency on Auto: the task turns urgent when fewer days than this are left."><span>Urgency cutoff</span>
           <select id="urgencyCutoff">
-            <option value="none">None</option>
-            <option value="3" selected>3 days</option>
+            <option value="none" selected>None</option>
+            <option value="3">3 days</option>
             <option value="7">7 days</option>
             <option value="15">15 days</option>
             <option value="30">30 days</option>
@@ -318,10 +318,10 @@
         </label>
         <label class="field s-3" title="With Importance on Auto: the task turns important when fewer days than this are left."><span>Importance cutoff</span>
           <select id="importanceCutoff">
-            <option value="none">None</option>
+            <option value="none" selected>None</option>
             <option value="7">7 days</option>
             <option value="15">15 days</option>
-            <option value="30" selected>30 days</option>
+            <option value="30">30 days</option>
             <option value="45">45 days</option>
             <option value="60">60 days</option>
           </select>
@@ -559,12 +559,12 @@ function autoHit(t, cutoff, dflt) {
 function isUrgent(t) {
   if (t.urgency === "urgent") return true;
   if (t.urgency === "normal") return false;
-  return autoHit(t, t.urgency_cutoff, 3);
+  return autoHit(t, t.urgency_cutoff, null);
 }
 function isImportant(t) {
   if (t.importance === "important") return true;
   if (t.importance === "normal") return false;
-  return autoHit(t, t.importance_cutoff, 30);
+  return autoHit(t, t.importance_cutoff, null);
 }
 function quadOf(t) {
   const u = isUrgent(t), i = isImportant(t);
@@ -818,9 +818,9 @@ function startEdit(t) {
   $("repeat").value = t.repeat;
   $("everyDays").value = t.every_days || 1;
   $("urgency").value = t.urgency || "auto";
-  $("urgencyCutoff").value = cutoffValue(t.urgency_cutoff, 3);
+  $("urgencyCutoff").value = cutoffValue(t.urgency_cutoff, "none");
   $("importance").value = t.importance || "auto";
-  $("importanceCutoff").value = cutoffValue(t.importance_cutoff, 30);
+  $("importanceCutoff").value = cutoffValue(t.importance_cutoff, "none");
   syncForm();
   $("saveBtn").textContent = "Save changes";
   $("cancelEdit").classList.remove("hidden");

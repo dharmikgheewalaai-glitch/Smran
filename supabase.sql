@@ -1,5 +1,5 @@
 -- Fresh setup only. Run once in Supabase: SQL Editor -> New query -> blank snippet -> paste -> Run
--- Already have the tasks table? Run migrate-matrix.sql instead.
+-- Already have the tasks table? Run migrate-cutoffs.sql instead.
 
 create table public.tasks (
   id uuid primary key default gen_random_uuid(),
@@ -12,7 +12,9 @@ create table public.tasks (
   every_days int not null default 1 check (every_days >= 1),
   anchor_day int,
   urgency text not null default 'auto' check (urgency in ('auto','urgent','normal')),
-  important boolean not null default true,
+  urgency_cutoff int check (urgency_cutoff is null or urgency_cutoff in (3,7,15,30,45)),
+  importance text not null default 'auto' check (importance in ('auto','important','normal')),
+  importance_cutoff int check (importance_cutoff is null or importance_cutoff in (7,15,30,45,60)),
   done_count int not null default 0,
   status text not null default 'pending' check (status in ('pending','done')),
   done_at timestamptz,

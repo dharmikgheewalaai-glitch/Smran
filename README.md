@@ -9,7 +9,7 @@ Stack: static page + Supabase (Auth + Postgres + row level security) + Netlify s
 - `public/index.html` – UI: sign in/up, add and edit tasks, matrix board, groups, repeat, audio toggle
 - `public/config.js` – your Supabase URL + anon/publishable key (public values)
 - `supabase.sql` – fresh setup: table + RLS policy + grants
-- `migrate-matrix.sql` – already have the table? Run this once to add urgency and importance
+- `migrate-cutoffs.sql` – already have the table? Run this once to add urgency, importance and the cutoffs
 - `migrate-groups.sql` – only if your database was set up before groups existed
 - `netlify.toml`
 
@@ -33,9 +33,15 @@ No environment variables needed.
 
 ## Eisenhower matrix
 
-Each task has **Urgency** (Auto, Urgent, Not urgent) and **Importance** (Important, Not important).
-- Auto urgency means urgent when overdue or due within 24 hours. Tasks move to Do now by themselves as the deadline gets close.
+Each task has **Urgency** and **Importance**, both set to **Auto** by default, plus a cutoff for each.
+
+- **Urgency**: Auto, Urgent, Not urgent. **Urgency cutoff**: None, 3, 7, 15, 30 or 45 days. Default None.
+- **Importance**: Auto, Important, Not important. **Importance cutoff**: None, 7, 15, 30, 45 or 60 days. Default None.
+- On **Auto**, the task turns urgent (or important) when fewer days than the cutoff are left. Overdue tasks always pass. **None** means it never changes by itself, so the task stays not urgent (or not important). Because both cutoffs default to None, a new task on Auto lands in Eliminate until you pick a cutoff or set Urgent or Important by hand.
+- Pick Urgent / Not urgent / Important / Not important to fix a task by hand. The matching cutoff is then ignored and greyed out.
 - Do now = urgent and important. Delegate = urgent, not important. Schedule = important, not urgent. Eliminate = neither.
+
+**Days between repeats** is always shown beside Repeat. It is enabled only for "Every N days".
 
 ## Audio
 
