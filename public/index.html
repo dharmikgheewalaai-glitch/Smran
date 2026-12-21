@@ -4,225 +4,277 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0f18">
 <title>Smran</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <style>
   /*
-    60 / 30 / 10
-    60%  lagoon  page, hero, header, footer
-    30%  bone    the sheet: form + task rows
-    10%  marigold  only for urgency: overdue marker, hero when overdue, main action, errors
+    Color rule (60 / 30 / 10)
+    60%  night   page + grid           --bg, --bg-2
+    30%  slate   panels, cards, fields  --panel, --panel-2
+    10%  loud    orange: primary buttons, overdue, focus, sign out   --loud
+    Stickers and quadrant tints (lime, gold, cyan, mint, red) are small accents only.
   */
   :root {
-    --lagoon: #0d3b3e;
-    --lagoon-deep: #092d30;
-    --bone: #eae3d1;
-    --bone-deep: #ddd4bd;
-    --ink: #0c2e31;
-    --ink-soft: #4a6466;
-    --on-lagoon: #eae3d1;
-    --on-lagoon-soft: #9fb9b6;
-    --rule: rgba(12, 46, 49, .14);
-    --loud: #ffb400;
-    --font: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bg: #0a0f18; --bg-2: #0e1521;
+    --panel: #101926; --panel-2: #152133; --field: #0b121d;
+    --line: rgba(255, 255, 255, .09); --line-hi: rgba(255, 255, 255, .18);
+    --text: #f1f4f9; --muted: #8c9bb0;
+    --loud: #ff5a0a; --loud-hi: #ff7a33; --on-loud: #1a0a00;
+    --lime: #c9ff3d; --gold: #ffc72c; --cyan: #27c4e8; --mint: #2fd39a; --red: #ff5252;
+    --radius: 18px;
   }
   * { box-sizing: border-box; }
-  html { background: var(--lagoon-deep); }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0;
-    min-height: 100vh;
-    color: var(--on-lagoon);
-    font: 400 1rem/1.5 var(--font);
-    background: linear-gradient(180deg, var(--lagoon) 0%, var(--lagoon) 55%, var(--lagoon-deep) 100%);
-    -webkit-font-smoothing: antialiased;
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.45;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(900px 520px at 88% -8%, rgba(255, 90, 10, .20), transparent 62%),
+      linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: auto, 46px 46px, 46px 46px;
+    background-attachment: fixed;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 20px 20px 64px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 24px 72px; }
   .hidden { display: none !important; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  :focus-visible { outline: 3px solid var(--loud); outline-offset: 3px; }
-  .sheet :focus-visible { outline-color: var(--ink); }
+  h1, h2, h3, p { margin: 0; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--loud); outline-offset: 2px; }
+  .ic { width: 1.05em; height: 1.05em; stroke: currentColor; fill: none; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   /* ---------- top bar ---------- */
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 0; }
-  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; white-space: nowrap; }
-  .who { display: flex; align-items: center; gap: 14px; font-size: .9rem; color: var(--on-lagoon-soft); min-width: 0; }
-  .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .link { background: none; border: 0; padding: 6px 2px; color: var(--on-lagoon); font: inherit; font-weight: 600;
-          text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer;
-          white-space: nowrap; flex: none; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.5rem;
+           letter-spacing: -.02em; white-space: nowrap; }
+  .brand .ic { color: var(--loud); width: 1.3em; height: 1.3em; }
+  .pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+          background: var(--panel); border: 1px solid var(--line); font-size: .84rem; color: var(--muted);
+          white-space: nowrap; }
+  .pill b { color: var(--text); font-weight: 700; }
+  .pill.hot { border-color: var(--loud); color: var(--loud-hi); }
+  .pill.hot b { color: var(--loud-hi); }
+  button.pill { cursor: pointer; }
+  button.pill:hover { border-color: var(--line-hi); color: var(--text); }
+  button.pill[aria-pressed="true"] { color: var(--lime); border-color: rgba(201, 255, 61, .5); }
+  .who { font-size: .84rem; color: var(--muted); overflow-wrap: anywhere; }
+  .btn { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 700; cursor: pointer;
+         background: var(--panel-2); color: var(--text); }
+  .btn.small { padding: 7px 13px; font-size: .84rem; border-radius: 10px; }
+  .btn.loud { background: var(--loud); color: var(--on-loud); font-weight: 800; text-transform: uppercase;
+              letter-spacing: .02em; box-shadow: 0 8px 28px rgba(255, 90, 10, .28); }
+  .btn.loud:hover { background: var(--loud-hi); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line-hi); color: var(--text); }
+  .btn.ghost:hover { border-color: var(--text); }
+  .btn.out { background: transparent; border: 1.5px solid var(--loud); color: var(--loud-hi); }
+  .btn.out:hover { background: rgba(255, 90, 10, .12); }
+  .btn.done { background: var(--lime); color: #142000; }
+  .btn.done:hover { background: #dcff7a; }
+  .btn.plain { background: transparent; color: var(--muted); }
+  .btn.plain:hover { color: var(--red); }
 
-  /* ---------- sign in ---------- */
-  .auth { padding-top: 0; }
-  .auth-head { margin-top: 10vh !important; }
-  .auth-head { margin: 0; font-size: clamp(2.5rem, 8.5vw, 4.6rem); line-height: 1.02; font-weight: 700;
-               letter-spacing: -.035em; max-width: 14ch; }
-  .auth-sub { margin: 20px 0 36px; max-width: 46ch; font-size: 1.1rem; color: var(--on-lagoon-soft); }
-
-  /* ---------- hero ---------- */
-  .hero { padding: 7vh 0 40px; }
-  .hero-line { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; }
-  .hero-num { font-size: clamp(3.6rem, 17vw, 8.6rem); line-height: .95; font-weight: 800; letter-spacing: -.05em; }
-  .hero-word { font-size: clamp(1.3rem, 4vw, 2rem); font-weight: 500; color: var(--on-lagoon-soft); letter-spacing: -.01em; }
-  .hero.overdue .hero-num, .hero.overdue .hero-word { color: var(--loud); }
-  .hero-title { margin: 14px 0 0; font-size: clamp(1.2rem, 3.4vw, 1.6rem); font-weight: 600; letter-spacing: -.01em;
-                max-width: 32ch; overflow-wrap: anywhere; }
-  .hero-counts { margin: 12px 0 0; color: var(--on-lagoon-soft); }
-  .hero-counts b { color: var(--loud); font-weight: 700; }
-
-  /* ---------- the sheet (second color) ---------- */
-  .sheet { background: var(--bone); color: var(--ink); border-radius: 22px;
-           box-shadow: 0 34px 60px -34px rgba(0, 0, 0, .65); overflow: hidden; }
-  .sheet-form { padding: 22px; display: grid; gap: 14px; }
-
-  label.field { display: grid; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
-  input, select {
-    font: 500 1rem var(--font); color: var(--ink); background: var(--bone-deep);
-    border: 1.5px solid transparent; border-radius: 10px; padding: 12px 14px; width: 100%; min-width: 0;
+  /* ---------- fields ---------- */
+  .field { display: grid; gap: 6px; font-size: .84rem; color: var(--muted); }
+  .field input, .field select {
+    width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--field);
+    border: 1px solid var(--line); color: var(--text); font-size: 1rem; min-height: 46px;
   }
-  input::placeholder { color: #6d8284; }
-  input:hover, select:hover { border-color: var(--rule); }
-  input:focus, select:focus { border-color: var(--ink); outline: none; background: #e3dac4; }
-  input[type="datetime-local"] { color-scheme: light; }
-  select {
-    appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%230c2e31' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 14px center;
-  }
+  .field input::placeholder { color: #5d6b7e; }
+  .field input:focus, .field select:focus { border-color: var(--loud); outline: none; box-shadow: 0 0 0 3px rgba(255, 90, 10, .22); }
+  input[type="datetime-local"] { color-scheme: dark; }
+  .msg { min-height: 1.3em; font-size: .9rem; }
+  .msg:empty { display: none; }
+  .msg.err { color: #ff8b6b; }
+  .msg.ok { color: var(--mint); }
 
-  .btn { font: 650 1rem var(--font); border-radius: 12px; border: 1.5px solid transparent; padding: 12px 20px;
-         cursor: pointer; transition: transform .08s ease; }
-  .btn:active { transform: translateY(1px); }
-  .btn.loud { background: var(--loud); color: var(--ink); }
-  .btn.loud:hover { background: #ffc233; }
-  .btn.solid { background: var(--ink); color: var(--bone); }
-  .btn.solid:hover { background: #174448; }
-  .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(12, 46, 49, .35); }
-  .btn.ghost:hover { border-color: var(--ink); }
-  .btn.plain { background: transparent; color: var(--ink-soft); padding-left: 10px; padding-right: 10px; }
-  .btn.plain:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-  .btn.small { padding: 8px 14px; font-size: .92rem; border-radius: 10px; }
+  /* ---------- auth ---------- */
+  .auth { min-height: calc(100vh - 44px); display: flex; flex-direction: column; }
+  .auth-grid { flex: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; padding: 28px 0 40px; }
+  .auth-title { font-size: clamp(3.1rem, 8.6vw, 6.8rem); line-height: .9; font-weight: 800; letter-spacing: -.035em; text-transform: uppercase; }
+  .auth-title .row { display: block; }
+  .auth-title .loud { color: var(--loud); }
+  .sticker { display: inline-block; vertical-align: middle; font-size: .22em; line-height: 1; letter-spacing: 0;
+             padding: .55em .8em; border-radius: .6em; font-weight: 800; transform: rotate(-6deg); margin-left: .5em; }
+  .sticker.lime { background: var(--lime); color: #142000; }
+  .sticker.gold { background: var(--gold); color: #261a00; transform: rotate(7deg); }
+  .auth-sub { margin-top: 26px; max-width: 40ch; color: var(--muted); font-size: 1.12rem; }
+  .card { position: relative; background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+          border: 1px solid var(--line-hi); border-radius: 26px; padding: 30px 28px 26px;
+          backdrop-filter: blur(10px); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); display: grid; gap: 16px; }
+  .welcome { position: absolute; top: -18px; right: -10px; background: #fff; color: #111; font-weight: 800;
+             text-transform: uppercase; font-size: .9rem; padding: 7px 13px; border-radius: 10px; transform: rotate(6deg); }
+  .pw { position: relative; display: block; }
+  .pw input { padding-right: 70px; }
+  .pw-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent;
+            color: var(--muted); cursor: pointer; font-size: .82rem; padding: 6px 8px; border-radius: 8px; }
+  .pw-btn:hover { color: var(--text); }
+  .auth-actions { display: grid; gap: 10px; }
+  .oauth { display: grid; gap: 10px; text-align: center; color: var(--muted); font-size: .85rem; }
+  .oauth-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .private { justify-self: center; font-size: .78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 
-  .msg { font-weight: 600; font-size: .95rem; }
-  .msg:not(:empty) { padding: 10px 14px; border-radius: 10px; background: var(--bone-deep); }
-  .msg.err { background: var(--loud); }
+  /* ---------- app ---------- */
+  .next { margin-top: 18px; color: var(--muted); }
+  .next strong { color: var(--text); }
+  .next .bad { color: var(--loud-hi); font-weight: 700; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 18px; }
+  .panel-title { display: flex; align-items: center; gap: 9px; font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+  .panel-title .ic { color: var(--gold); }
+  .add { margin-top: 16px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; align-items: end; }
+  .s-8 { grid-column: span 8; } .s-4 { grid-column: span 4; } .s-3 { grid-column: span 3; } .s-12 { grid-column: 1 / -1; }
+  .add .btn.loud { padding: 15px 20px; font-size: 1.02rem; }
 
-  /* auth form */
-  .auth .sheet-form { max-width: 440px; }
-  .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-  /* add form */
-  .add { padding: 22px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
-  .add .wide { grid-column: 1 / -1; }
-  .add .btn { justify-self: start; }
-
-  /* ---------- tasks ---------- */
-  .task { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 4px 20px;
-          padding: 20px 22px 16px 28px; border-top: 1.5px solid var(--rule); }
-  .task::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 5px;
-                  border-radius: 0 4px 4px 0; background: var(--rule); }
-  .task.due-soon::before { background: var(--ink); }
-  .task.overdue::before { background: var(--loud); width: 9px; }
-  .task.done .t-title { text-decoration: line-through; text-decoration-thickness: 1.5px; }
-  .task.done { opacity: .62; }
-
-  .t-title { font-size: 1.2rem; font-weight: 650; letter-spacing: -.012em; line-height: 1.25; overflow-wrap: anywhere; }
-  .t-when { color: var(--ink-soft); font-size: .92rem; }
-  .t-extra { color: var(--ink-soft); font-size: .92rem; }
-  .t-time { grid-row: 1 / span 3; grid-column: 2; text-align: right; align-self: start; }
-  .t-num { display: inline-block; font-size: 1.7rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
-  .t-word { display: block; font-size: .85rem; font-weight: 600; color: var(--ink-soft); margin-top: 2px; }
-  .task.overdue .t-num { background: var(--loud); color: var(--ink); padding: 4px 12px; border-radius: 999px; font-size: 1.25rem; }
-  .task.overdue .t-word { color: var(--ink); }
-  .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-
-  /* ---------- groups ---------- */
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-  .chip { font: 600 .95rem var(--font); color: var(--on-lagoon); background: transparent;
-          border: 1.5px solid rgba(234, 227, 209, .35); border-radius: 999px; padding: 8px 14px; cursor: pointer;
-          display: inline-flex; align-items: center; gap: 8px; }
-  .chip:hover { border-color: var(--on-lagoon); }
-  .chip[aria-pressed="true"] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
-  .chip .n { font-weight: 500; opacity: .75; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 22px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-hi); background: transparent;
+          color: var(--text); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: .88rem; }
+  .chip .n { color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--loud); border-color: var(--loud); color: var(--on-loud); font-weight: 700; }
+  .chip[aria-pressed="true"] .n { color: var(--on-loud); }
   .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--loud); }
-  .chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 1.5px var(--ink); }
-  .group-head { display: flex; align-items: center; gap: 12px; padding: 10px 22px;
-                background: #e2d9c3; border-top: 1.5px solid var(--rule); }
-  .g-name { font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
-  .g-count { color: var(--ink-soft); font-size: .9rem; white-space: nowrap; }
-  .group-head .btn { margin-left: auto; }
+  .chip[aria-pressed="true"] .dot { background: var(--on-loud); }
+  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: .85rem; padding: 6px 4px; }
+  .link:hover { color: var(--text); }
 
-  .empty { padding: 36px 24px 40px; border-top: 1.5px solid var(--rule); }
-  .empty strong { display: block; font-size: 1.25rem; letter-spacing: -.01em; }
-  .empty span { color: var(--ink-soft); }
+  .board-title { margin-top: 30px; font-size: 1.05rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+  .matrix { margin-top: 14px; display: grid; grid-template-columns: 34px 1fr 1fr; gap: 14px; }
+  .m-head { text-align: center; padding: 9px 0; font-size: .86rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+            background: var(--panel); border-bottom: 3px solid var(--line-hi); border-radius: 8px 8px 0 0; }
+  .m-head.imp { border-bottom-color: var(--lime); color: var(--lime); }
+  .m-side { display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg);
+            font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; border-radius: 8px; background: var(--panel); }
+  .m-side.urg { color: var(--loud-hi); border-right: 3px solid var(--loud); }
+  .m-side.nurg { color: var(--cyan); border-right: 3px solid var(--cyan); }
+  .quad { --q: var(--red); background: var(--panel); border: 1px solid color-mix(in srgb, var(--q) 38%, transparent);
+          border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; align-content: start; min-height: 190px; }
+  .q-do { --q: var(--red); } .q-delegate { --q: var(--gold); } .q-schedule { --q: var(--cyan); } .q-eliminate { --q: var(--mint); }
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .q-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; font-size: .78rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: .04em; color: var(--q); background: color-mix(in srgb, var(--q) 16%, transparent); }
+  .q-count { color: var(--muted); font-size: .84rem; }
+  .q-hint { display: none; color: var(--muted); font-size: .8rem; }
+  .q-empty { color: var(--muted); font-size: .9rem; padding: 14px; border: 1px dashed var(--line-hi); border-radius: 12px; }
+  .list { display: grid; gap: 10px; }
 
+  .task { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 10px; }
+  .task.overdue { border-color: var(--loud); box-shadow: inset 4px 0 0 var(--loud); }
+  .task.done { opacity: .78; }
+  .t-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .t-title { font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
+  .task.done .t-title { text-decoration: line-through; text-decoration-color: var(--muted); }
+  .t-meta { margin-top: 4px; color: var(--muted); font-size: .84rem; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+  .tag { border: 1px solid var(--line-hi); border-radius: 999px; padding: 1px 9px; font-size: .76rem; color: var(--text); }
+  .t-time { text-align: right; flex: none; }
+  .t-num { display: block; font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .t-word { display: block; font-size: .76rem; color: var(--muted); }
+  .task.overdue .t-num, .task.overdue .t-word { color: var(--loud-hi); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+  details.panel summary { cursor: pointer; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: .95rem; }
+  details.panel .list { margin-top: 14px; }
+
+  @media (max-width: 960px) {
+    .auth-grid { grid-template-columns: 1fr; gap: 40px; }
+    .s-8 { grid-column: span 12; } .s-4 { grid-column: span 6; } .s-3 { grid-column: span 6; }
+  }
+  @media (max-width: 760px) {
+    .matrix { grid-template-columns: 1fr; }
+    .m-head, .m-side { display: none; }
+    .q-hint { display: block; }
+  }
   @media (max-width: 520px) {
     main { padding: 16px 16px 56px; }
-    .task { padding-left: 24px; padding-right: 18px; }
-    .t-num { font-size: 1.45rem; }
-    .auth-actions { grid-template-columns: 1fr; }
+    .s-4 { grid-column: span 12; }
+    .s-3 { grid-column: span 6; }
+    .panel { padding: 16px; }
+    .card { padding: 26px 20px 22px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M8 3c0 5 4 6 4 9s-4 4-4 9M16 3c0 5-4 6-4 9s4 4 4 9"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+</svg>
 <main>
 
-  <!-- SIGN IN / CREATE ACCOUNT -->
+  <!-- SIGN IN / SIGN UP -->
   <section id="auth" class="auth hidden">
-    <header class="bar"><span class="brand">Smran</span></header>
-    <h1 class="auth-head">Deadlines stay loud until the work is done.</h1>
-    <p class="auth-sub">Track every task with a live countdown. Overdue tasks stay on top until you mark them done.</p>
-    <form id="authForm" class="sheet sheet-form">
-      <label class="field">Email
-        <input id="email" type="email" autocomplete="email" required>
-      </label>
-      <label class="field">Password
-        <input id="password" type="password" minlength="6" autocomplete="current-password" required>
-      </label>
-      <div class="auth-actions">
-        <button class="btn loud" id="signIn" type="submit">Sign in</button>
-        <button class="btn ghost" id="signUp" type="button">Create account</button>
+    <header class="bar">
+      <span class="brand"><svg class="ic"><use href="#i-timer"/></svg>Smran</span>
+      <span class="pill">Overdue stays loud</span>
+    </header>
+    <div class="auth-grid">
+      <div>
+        <h1 class="auth-title">
+          <span class="row">Get your</span>
+          <span class="row">Life<span class="sticker lime">Live countdown</span></span>
+          <span class="row loud">Together.<span class="sticker gold">Sorted by urgency</span></span>
+        </h1>
+        <p class="auth-sub">Deadlines stay loud until the work is done. Sort every task by what is urgent and what is important.</p>
       </div>
-      <div id="authMsg" class="msg" role="alert"></div>
-    </form>
+      <form id="authForm" class="card">
+        <span class="welcome">Welcome back</span>
+        <label class="field"><span>Email</span>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <label class="field"><span>Password</span>
+          <span class="pw">
+            <input id="password" type="password" minlength="6" autocomplete="current-password" placeholder="At least 6 characters" required>
+            <button id="pwToggle" class="pw-btn" type="button" aria-pressed="false">Show</button>
+          </span>
+        </label>
+        <div class="auth-actions">
+          <button class="btn loud" id="signIn" type="submit">Sign in &amp; crush it</button>
+          <button class="btn ghost" id="signUp" type="button">Create account</button>
+        </div>
+        <div id="authMsg" class="msg" role="alert"></div>
+        <div id="oauth" class="oauth hidden"><span>Or continue with</span><div id="oauthBtns" class="oauth-btns"></div></div>
+        <span class="private">Your tasks stay private to your account</span>
+      </form>
+    </div>
   </section>
 
   <!-- APP -->
   <section id="app" class="hidden">
     <header class="bar">
-      <span class="brand">Smran</span>
-      <div class="who">
-        <span id="who"></span>
-        <button id="signOut" class="link" type="button">Sign out</button>
+      <span class="brand"><svg class="ic"><use href="#i-timer"/></svg>Smran</span>
+      <div class="pills">
+        <span class="pill"><b id="pActive">0</b> active</span>
+        <span id="pOverWrap" class="pill"><b id="pOver">0</b> overdue</span>
+        <button id="audioBtn" class="pill" type="button" aria-pressed="false" title="Beep when a task is overdue. Works while this page is open.">
+          <svg class="ic"><use href="#i-sound"/></svg><span id="audioLabel">Audio off</span>
+        </button>
+        <span id="who" class="who"></span>
+        <button id="signOut" class="btn out small" type="button">Sign out</button>
       </div>
     </header>
 
-    <section id="hero" class="hero" aria-live="polite">
-      <p class="hero-line"><span id="heroNum" class="hero-num"></span><span id="heroWord" class="hero-word"></span></p>
-      <p id="heroTitle" class="hero-title"></p>
-      <p id="heroCounts" class="hero-counts"></p>
-    </section>
+    <p id="nextUp" class="next" aria-live="polite"></p>
 
-    <nav id="chips" class="chips hidden" aria-label="Groups"></nav>
-
-    <div class="sheet">
+    <section class="panel">
+      <h2 class="panel-title"><svg class="ic"><use href="#i-bolt"/></svg>Add new task with deadline</h2>
       <form id="add" class="add">
-        <label class="field wide">Task
+        <label class="field s-8"><span>Task</span>
           <input id="title" placeholder="What needs to get done?" required>
         </label>
-        <label class="field">Group
+        <label class="field s-4"><span>Due</span>
+          <input id="deadline" type="datetime-local" required>
+        </label>
+        <label class="field s-3"><span>Group</span>
           <input id="group" list="groupList" placeholder="General" maxlength="40" autocomplete="off">
           <datalist id="groupList"></datalist>
         </label>
-        <label class="field">Due
-          <input id="deadline" type="datetime-local" required>
-        </label>
-        <label class="field">Repeat
+        <label class="field s-3"><span>Repeat</span>
           <select id="repeat">
             <option value="none">Does not repeat</option>
             <option value="daily">Every day</option>
@@ -232,16 +284,65 @@
             <option value="custom">Every N days</option>
           </select>
         </label>
-        <label class="field hidden" id="everyWrap">Days between repeats
+        <label class="field s-3"><span>Urgency</span>
+          <select id="urgency">
+            <option value="auto">Auto, by deadline</option>
+            <option value="urgent">Urgent</option>
+            <option value="normal">Not urgent</option>
+          </select>
+        </label>
+        <label class="field s-3"><span>Importance</span>
+          <select id="important">
+            <option value="yes">Important</option>
+            <option value="no">Not important</option>
+          </select>
+        </label>
+        <label class="field s-3 hidden" id="everyWrap"><span>Days between repeats</span>
           <input id="everyDays" type="number" min="1" value="3">
         </label>
-        <button id="saveBtn" class="btn loud wide" type="submit">Add task</button>
-        <button id="cancelEdit" class="btn ghost wide hidden" type="button">Cancel edit</button>
-        <div id="appMsg" class="msg wide" role="alert"></div>
+        <button id="saveBtn" class="btn loud s-12" type="submit">Add loud task</button>
+        <button id="cancelEdit" class="btn ghost s-12 hidden" type="button">Cancel edit</button>
+        <div id="appMsg" class="msg s-12" role="alert"></div>
       </form>
-      <div id="list"></div>
+    </section>
+
+    <nav id="chips" class="chips hidden" aria-label="Groups"></nav>
+
+    <h2 class="board-title">Your task board: Eisenhower matrix</h2>
+    <div class="matrix">
+      <span></span>
+      <div class="m-head imp">Important</div>
+      <div class="m-head">Not important</div>
+
+      <div class="m-side urg">Urgent</div>
+      <section class="quad q-do" aria-label="Do now: urgent and important">
+        <div class="q-top"><span class="q-chip"><svg class="ic"><use href="#i-timer"/></svg>Do now</span><span class="q-count" id="n-do">0</span></div>
+        <p class="q-hint">Urgent and important</p>
+        <div id="q-do" class="list"></div>
+      </section>
+      <section class="quad q-delegate" aria-label="Delegate: urgent, not important">
+        <div class="q-top"><span class="q-chip"><svg class="ic"><use href="#i-bolt"/></svg>Delegate</span><span class="q-count" id="n-delegate">0</span></div>
+        <p class="q-hint">Urgent, not important</p>
+        <div id="q-delegate" class="list"></div>
+      </section>
+
+      <div class="m-side nurg">Not urgent</div>
+      <section class="quad q-schedule" aria-label="Schedule: important, not urgent">
+        <div class="q-top"><span class="q-chip"><svg class="ic"><use href="#i-cal"/></svg>Schedule</span><span class="q-count" id="n-schedule">0</span></div>
+        <p class="q-hint">Important, not urgent</p>
+        <div id="q-schedule" class="list"></div>
+      </section>
+      <section class="quad q-eliminate" aria-label="Eliminate: not urgent, not important">
+        <div class="q-top"><span class="q-chip"><svg class="ic"><use href="#i-glass"/></svg>Eliminate</span><span class="q-count" id="n-eliminate">0</span></div>
+        <p class="q-hint">Not urgent, not important</p>
+        <div id="q-eliminate" class="list"></div>
+      </section>
     </div>
 
+    <details id="doneWrap" class="panel">
+      <summary>Done (<span id="doneN">0</span>)</summary>
+      <div id="doneList" class="list"></div>
+    </details>
   </section>
 </main>
 
@@ -253,13 +354,29 @@ const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 let tasks = [];
 let timer = null;
 
-/* ---------- auth ---------- */
-function setMsg(el, text, ok) {
-  el.textContent = text || "";
-  el.className = el.className.split(" ").filter((c) => c !== "err" && c !== "ok").join(" ");
-  if (text) el.classList.add(ok ? "ok" : "err");
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
 }
 
+function btn(label, cls, onclick) {
+  const b = el("button", "btn small " + cls, label);
+  b.type = "button";
+  b.onclick = onclick;
+  return b;
+}
+
+function setMsg(node, text, ok) {
+  node.textContent = text || "";
+  node.className = node.className.split(" ").filter((c) => c !== "err" && c !== "ok").join(" ");
+  if (text) node.classList.add(ok ? "ok" : "err");
+}
+
+const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+/* ---------- auth ---------- */
 $("authForm").onsubmit = async (e) => {
   e.preventDefault();
   setMsg($("authMsg"), "");
@@ -280,6 +397,31 @@ $("signUp").onclick = async () => {
   if (!data.session) setMsg($("authMsg"), "Account created. Check your email to confirm it, then sign in.", true);
 };
 
+$("pwToggle").onclick = () => {
+  const show = $("password").type === "password";
+  $("password").type = show ? "text" : "password";
+  $("pwToggle").textContent = show ? "Hide" : "Show";
+  $("pwToggle").setAttribute("aria-pressed", String(show));
+};
+
+// Optional Google / GitHub sign-in. Shown only when listed in config.js:
+//   OAUTH_PROVIDERS: ["google", "github"]   (enable each in Supabase, Authentication, Providers)
+(() => {
+  const labels = { google: "Google", github: "GitHub" };
+  const list = (Array.isArray(CONFIG.OAUTH_PROVIDERS) ? CONFIG.OAUTH_PROVIDERS : []).filter((p) => labels[p]);
+  if (!list.length) return;
+  $("oauth").classList.remove("hidden");
+  list.forEach((p) => {
+    const b = el("button", "btn ghost small", labels[p]);
+    b.type = "button";
+    b.onclick = async () => {
+      const { error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin } });
+      if (error) setMsg($("authMsg"), error.message);
+    };
+    $("oauthBtns").append(b);
+  });
+})();
+
 $("signOut").onclick = () => sb.auth.signOut();
 
 // Do not await supabase calls inside this callback (can deadlock). Defer.
@@ -290,6 +432,7 @@ sb.auth.onAuthStateChange((_event, session) => {
 function showAuth() {
   clearInterval(timer);
   tasks = [];
+  document.title = "Smran";
   $("app").classList.add("hidden");
   $("auth").classList.remove("hidden");
 }
@@ -303,20 +446,31 @@ async function showApp(session) {
   timer = setInterval(render, 60000);
 }
 
-/* ---------- tasks ---------- */
+/* ---------- data ---------- */
 async function loadTasks() {
   const { data, error } = await sb.from("tasks").select("*");
-  if (error) return setMsg($("appMsg"), error.message);
+  if (error) return setMsg($("appMsg"), dbError(error));
   tasks = data;
   render();
 }
 
+function dbError(error) {
+  if (/urgency|important/i.test(error.message)) {
+    return "The database needs one update. Run migrate-matrix.sql in the Supabase SQL Editor, then reload.";
+  }
+  return error.message;
+}
+
 async function patch(t, fields) {
   const { error } = await sb.from("tasks").update(fields).eq("id", t.id);
-  if (error) return setMsg($("appMsg"), error.message);
+  if (error) return setMsg($("appMsg"), dbError(error));
   Object.assign(t, fields);
   render();
 }
+
+/* ---------- time and repeat ---------- */
+const gname = (t) => t.group_name || "General";
+const byDeadline = (a, b) => new Date(a.deadline) - new Date(b.deadline);
 
 function stateOf(t) {
   if (t.status === "done") return "done";
@@ -361,42 +515,41 @@ function repeatText(t) {
 
 function complete(t) {
   if (t.repeat !== "none") {
-    return patch(t, {
-      deadline: nextDeadline(t),
-      status: "pending",
-      done_count: (t.done_count || 0) + 1,
-    });
+    return patch(t, { deadline: nextDeadline(t), status: "pending", done_count: (t.done_count || 0) + 1 });
   }
   return patch(t, { status: "done", done_at: new Date().toISOString() });
 }
 
-const rank = { overdue: 0, "due-soon": 1, upcoming: 2, done: 3 };
-
-function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
+/* ---------- matrix ---------- */
+// Urgency "auto": urgent when overdue or due within a day. Missing columns count as auto and important.
+const isImportant = (t) => t.important !== false;
+function isUrgent(t) {
+  if (t.urgency === "urgent") return true;
+  if (t.urgency === "normal") return false;
+  return new Date(t.deadline) - Date.now() < 864e5;
+}
+function quadOf(t) {
+  const u = isUrgent(t), i = isImportant(t);
+  return u && i ? "do" : u ? "delegate" : i ? "schedule" : "eliminate";
 }
 
-function btn(label, cls, onclick) {
-  const b = el("button", "btn small " + cls, label);
-  b.type = "button";
-  b.onclick = onclick;
-  return b;
-}
+const EMPTY = {
+  do: "Nothing urgent and important. Add high-priority tasks above.",
+  delegate: "Nothing here. Quick, urgent, low-stakes tasks land here.",
+  schedule: "Nothing here. Plan milestones and deep work.",
+  eliminate: "All clear. Low-priority tasks land here.",
+};
 
 /* ---------- groups ---------- */
 let activeGroup = "all";
 try { activeGroup = localStorage.getItem("group") || "all"; } catch { /* storage blocked */ }
 
-const gname = (t) => t.group_name || "General";
 const groupNames = () => [...new Set(tasks.map(gname))];
 
 function setGroup(g) {
   activeGroup = g;
   try { localStorage.setItem("group", g); } catch { /* storage blocked */ }
-  if (g !== "all") $("group").value = g;
+  if (g !== "all" && !editingId) $("group").value = g;
   render();
 }
 
@@ -446,79 +599,109 @@ function renderChips() {
     const open = tasks.filter((t) => gname(t) === name && t.status !== "done");
     nav.append(chip(name, name, open.length, open.some((t) => stateOf(t) === "overdue")));
   }
+  if (activeGroup !== "all") {
+    const r = el("button", "link", "Rename group");
+    r.type = "button";
+    r.onclick = () => renameGroup(activeGroup);
+    nav.append(r);
+  }
 }
 
-/* ---------- render ---------- */
-function renderHero(list) {
-  const hero = $("hero");
-  const open = list.filter((t) => t.status !== "done")
-    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
-  const counts = { overdue: 0, "due-soon": 0, upcoming: 0 };
-  open.forEach((t) => counts[stateOf(t)]++);
+/* ---------- audio (beeps only while this page is open) ---------- */
+let audioOn = false;
+try { audioOn = localStorage.getItem("audio") === "1"; } catch { /* storage blocked */ }
+let ctx = null, lastBeep = 0, knownOverdue = new Set();
 
-  hero.classList.toggle("overdue", counts.overdue > 0);
-  const c = $("heroCounts");
-  c.textContent = "";
-
-  if (!open.length) {
-    $("heroNum").textContent = "All clear";
-    $("heroWord").textContent = "";
-    $("heroTitle").textContent = list.length ? "Every task is done." : "Add your first task below.";
-    return;
-  }
-
-  const first = open[0];
-  const left = new Date(first.deadline) - Date.now();
-  $("heroNum").textContent = human(left);
-  $("heroWord").textContent = left < 0 ? "overdue" : "left";
-  $("heroTitle").textContent = first.title;
-
-  const parts = [];
-  if (counts.overdue) parts.push(el("b", null, `${counts.overdue} overdue`));
-  if (counts["due-soon"]) parts.push(`${counts["due-soon"]} due within a day`);
-  if (counts.upcoming) parts.push(`${counts.upcoming} upcoming`);
-  parts.forEach((p, i) => {
-    if (i) c.append(", ");
-    c.append(p);
+function beep() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!ctx) ctx = new AC();
+  if (ctx.state === "suspended") ctx.resume();
+  [0, 0.28, 0.56].forEach((off) => {
+    const t0 = ctx.currentTime + off;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "square";
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0);
+    o.stop(t0 + 0.22);
   });
 }
 
-function taskRow(t) {
+// Browsers keep audio locked until the first click on the page.
+document.addEventListener("pointerdown", () => { if (ctx && ctx.state === "suspended") ctx.resume(); });
+
+$("audioBtn").onclick = () => {
+  audioOn = !audioOn;
+  try { localStorage.setItem("audio", audioOn ? "1" : "0"); } catch { /* storage blocked */ }
+  if (audioOn) beep();
+  renderPills();
+};
+
+// Beep when a task newly turns overdue, then again every 10 minutes while any stay overdue.
+function checkAudio() {
+  const overdue = tasks.filter((t) => t.status !== "done" && stateOf(t) === "overdue");
+  const fresh = overdue.some((t) => !knownOverdue.has(t.id));
+  knownOverdue = new Set(overdue.map((t) => t.id));
+  if (!audioOn || !overdue.length) return;
+  if (fresh || Date.now() - lastBeep > 6e5) { lastBeep = Date.now(); beep(); }
+}
+
+/* ---------- render ---------- */
+function renderPills() {
+  const open = tasks.filter((t) => t.status !== "done");
+  const over = open.filter((t) => stateOf(t) === "overdue").length;
+  $("pActive").textContent = open.length;
+  $("pOver").textContent = over;
+  $("pOverWrap").classList.toggle("hot", over > 0);
+  $("audioBtn").setAttribute("aria-pressed", String(audioOn));
+  $("audioLabel").textContent = audioOn ? "Audio loud" : "Audio off";
+  document.title = over ? `(${over}) Smran` : "Smran";
+}
+
+function renderNext() {
+  const n = $("nextUp");
+  n.textContent = "";
+  const open = tasks.filter((t) => t.status !== "done").sort(byDeadline);
+  if (!open.length) { n.textContent = tasks.length ? "Every task is done." : "No tasks yet. Add your first one below."; return; }
+  const left = new Date(open[0].deadline) - Date.now();
+  n.append("Next up: ", el("strong", null, open[0].title), " ",
+    el("span", left < 0 ? "bad" : "", `${human(left)} ${left < 0 ? "overdue" : "left"}`));
+}
+
+function taskCard(t) {
   const s = stateOf(t);
-  const left = new Date(t.deadline) - Date.now();
-  const row = el("article", "task " + s);
+  const card = el("article", "task " + s);
 
-  row.append(el("div", "t-title", t.title));
-  row.append(el("div", "t-when", new Date(t.deadline).toLocaleString([], {
-    weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
-  })));
-
-  const extra = [repeatText(t), t.done_count ? `Completed ${t.done_count} time${t.done_count === 1 ? "" : "s"}.` : ""]
-    .filter(Boolean).join(" ");
-  if (extra) row.append(el("div", "t-extra", extra));
+  const head = el("div", "t-head");
+  const main = el("div");
+  main.append(el("h3", "t-title", t.title));
+  const meta = el("p", "t-meta");
+  meta.append(el("span", "tag", gname(t)),
+    el("span", null, new Date(t.deadline).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })));
+  const rt = repeatText(t);
+  if (rt) meta.append(el("span", null, rt));
+  main.append(meta);
 
   const time = el("div", "t-time");
   if (s === "done") {
-    time.append(el("span", "t-num", "Done"));
+    time.append(el("span", "t-num", "Done"),
+      el("span", "t-word", t.done_at ? new Date(t.done_at).toLocaleDateString([], { dateStyle: "medium" }) : ""));
   } else {
+    const left = new Date(t.deadline) - Date.now();
     time.append(el("span", "t-num", human(left)), el("span", "t-word", left < 0 ? "overdue" : "left"));
   }
-  row.append(time);
+  head.append(main, time);
+  card.append(head);
 
   const actions = el("div", "actions");
-  if (s !== "done") {
-    actions.append(
-      btn(t.repeat !== "none" ? "Done, schedule next" : "Done", "solid", () => complete(t))
-    );
-  } else {
-    actions.append(btn("Reopen", "ghost", () => patch(t, { status: "pending", done_at: null })));
-  }
+  if (s !== "done") actions.append(btn(t.repeat !== "none" ? "Done, schedule next" : "Done", "done", () => complete(t)));
+  else actions.append(btn("Reopen", "ghost", () => patch(t, { status: "pending", done_at: null })));
   actions.append(
     btn("Edit", "ghost", () => startEdit(t)),
-    btn("Move to group", "ghost", () => {
-      const g = (prompt("Move to group:", gname(t)) || "").trim().slice(0, 40);
-      if (g && g !== gname(t)) patch(t, { group_name: g });
-    }),
     btn("Delete", "plain", async () => {
       if (!confirm("Delete this task?")) return;
       const { error } = await sb.from("tasks").delete().eq("id", t.id);
@@ -528,50 +711,49 @@ function taskRow(t) {
       render();
     })
   );
-  row.append(actions);
-  return row;
+  card.append(actions);
+  return card;
 }
 
 function render() {
-  const vis = visibleTasks();
+  renderPills();
+  renderNext();
   renderChips();
-  renderHero(vis);
 
   const dl = $("groupList");
   dl.textContent = "";
-  groupNames().forEach((n) => { const o = document.createElement("option"); o.value = n; dl.append(o); });
+  groupNames().forEach((g) => { const o = document.createElement("option"); o.value = g; dl.append(o); });
 
-  const list = $("list");
-  list.textContent = "";
-  const names = orderedGroups(vis);
+  const list = visibleTasks();
+  const open = list.filter((t) => t.status !== "done").sort(byDeadline);
+  const done = list.filter((t) => t.status === "done")
+    .sort((a, b) => new Date(b.done_at || 0) - new Date(a.done_at || 0));
 
-  for (const name of names) {
-    const inGroup = vis.filter((t) => gname(t) === name).sort((a, b) =>
-      rank[stateOf(a)] - rank[stateOf(b)] || new Date(a.deadline) - new Date(b.deadline));
-
-    if (names.length > 1 || name !== "General") {
-      const open = inGroup.filter((t) => t.status !== "done").length;
-      const head = el("div", "group-head");
-      head.append(el("span", "g-name", name), el("span", "g-count", `${open} open`),
-                  btn("Rename", "plain", () => renameGroup(name)));
-      list.append(head);
-    }
-    inGroup.forEach((t) => list.append(taskRow(t)));
+  const buckets = { do: [], delegate: [], schedule: [], eliminate: [] };
+  open.forEach((t) => buckets[quadOf(t)].push(t));
+  for (const k of Object.keys(buckets)) {
+    const box = $("q-" + k);
+    box.textContent = "";
+    $("n-" + k).textContent = buckets[k].length;
+    if (!buckets[k].length) box.append(el("p", "q-empty", EMPTY[k]));
+    else buckets[k].forEach((t) => box.append(taskCard(t)));
   }
 
-  if (!tasks.length) {
-    const empty = el("div", "empty");
-    empty.append(el("strong", null, "No tasks yet"), el("span", null, "Add one above. Overdue tasks stay on top until you mark them done."));
-    list.append(empty);
-  }
+  $("doneN").textContent = done.length;
+  $("doneWrap").classList.toggle("hidden", !done.length);
+  const dbox = $("doneList");
+  dbox.textContent = "";
+  done.forEach((t) => dbox.append(taskCard(t)));
+
+  checkAudio();
 }
+
+/* ---------- add and edit ---------- */
+let editingId = null;
 
 $("repeat").onchange = () => {
   $("everyWrap").classList.toggle("hidden", $("repeat").value !== "custom");
 };
-
-/* ---------- edit ---------- */
-let editingId = null;
 
 // ISO string -> value for <input type="datetime-local"> in local time
 function toLocalInput(iso) {
@@ -587,11 +769,13 @@ function startEdit(t) {
   $("deadline").value = toLocalInput(t.deadline);
   $("repeat").value = t.repeat;
   $("everyDays").value = t.every_days || 1;
+  $("urgency").value = t.urgency || "auto";
+  $("important").value = isImportant(t) ? "yes" : "no";
   $("everyWrap").classList.toggle("hidden", t.repeat !== "custom");
   $("saveBtn").textContent = "Save changes";
   $("cancelEdit").classList.remove("hidden");
   setMsg($("appMsg"), "Editing: change anything, then save.", true);
-  $("add").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("add").scrollIntoView({ behavior: smooth(), block: "center" });
   $("title").focus();
 }
 
@@ -599,7 +783,7 @@ function stopEdit() {
   editingId = null;
   $("add").reset();
   $("everyWrap").classList.add("hidden");
-  $("saveBtn").textContent = "Add task";
+  $("saveBtn").textContent = "Add loud task";
   $("cancelEdit").classList.add("hidden");
   setMsg($("appMsg"), "");
 }
@@ -617,13 +801,15 @@ $("add").onsubmit = async (e) => {
     repeat: $("repeat").value,
     every_days: Math.max(1, parseInt($("everyDays").value, 10) || 1),
     anchor_day: deadline.getDate(),
+    urgency: $("urgency").value,
+    important: $("important").value === "yes",
   };
 
   if (editingId) {
     const t = tasks.find((x) => x.id === editingId);
     if (!t) return stopEdit();
     const { error } = await sb.from("tasks").update(fields).eq("id", t.id);
-    if (error) return setMsg($("appMsg"), error.message);
+    if (error) return setMsg($("appMsg"), dbError(error));
     Object.assign(t, fields);
     stopEdit();
     setMsg($("appMsg"), "Saved.", true);
@@ -631,10 +817,10 @@ $("add").onsubmit = async (e) => {
   }
 
   const { data, error } = await sb.from("tasks").insert(fields).select().single();
-  if (error) return setMsg($("appMsg"), error.message);
+  if (error) return setMsg($("appMsg"), dbError(error));
   tasks.push(data);
   $("title").value = "";
-  if (activeGroup !== "all" && (data.group_name || "General") !== activeGroup) activeGroup = "all";
+  if (activeGroup !== "all" && gname(data) !== activeGroup) activeGroup = "all";
   render();
 };
 </script>

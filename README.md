@@ -1,14 +1,15 @@
 # Smran (multi-user task tracker)
 
-Sign up / sign in. Each user sees only their own tasks. Live countdown to every deadline. Overdue tasks stay on top until you mark them done. Repeating tasks and groups supported.
+Sign up / sign in. Each user sees only their own tasks. Live countdown to every deadline. Tasks are sorted into an Eisenhower matrix (Do now, Delegate, Schedule, Eliminate). Overdue tasks stay marked until you mark them done. Repeating tasks, groups and edit supported.
 
 Stack: static page + Supabase (Auth + Postgres + row level security) + Netlify static hosting. No server code, no phone alerts.
 
 ## Files
 
-- `public/index.html` – UI: sign in/up, tasks, groups, repeat
+- `public/index.html` – UI: sign in/up, add and edit tasks, matrix board, groups, repeat, audio toggle
 - `public/config.js` – your Supabase URL + anon/publishable key (public values)
-- `supabase.sql` – table + RLS policy
+- `supabase.sql` – fresh setup: table + RLS policy + grants
+- `migrate-matrix.sql` – already have the table? Run this once to add urgency and importance
 - `migrate-groups.sql` – only if your database was set up before groups existed
 - `netlify.toml`
 
@@ -29,6 +30,26 @@ Edit `public/config.js`: paste Project URL + key. Commit. (The anon key is meant
 2. Netlify → Add new site → Import from Git → pick repo.
 3. Branch `main`, build command empty, publish directory `public`. Deploy.
 No environment variables needed.
+
+## Eisenhower matrix
+
+Each task has **Urgency** (Auto, Urgent, Not urgent) and **Importance** (Important, Not important).
+- Auto urgency means urgent when overdue or due within 24 hours. Tasks move to Do now by themselves as the deadline gets close.
+- Do now = urgent and important. Delegate = urgent, not important. Schedule = important, not urgent. Eliminate = neither.
+
+## Audio
+
+The **Audio** pill beeps when a task turns overdue, then every 10 minutes while tasks stay overdue. It only works while the page is open, and the browser needs one click on the page first. It is off until you turn it on.
+
+## Optional Google / GitHub sign-in
+
+Enable the provider in Supabase (Authentication, Sign In / Providers), then add it to `public/config.js`:
+
+```js
+OAUTH_PROVIDERS: ["google", "github"],
+```
+
+Buttons show only for providers listed there.
 
 ## Groups
 
