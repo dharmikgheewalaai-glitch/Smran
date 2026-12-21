@@ -24,7 +24,7 @@ end $$;
 
 -- Cutoffs in days. NULL means "None". Existing tasks get 3 and 30.
 alter table public.tasks
-  add column if not exists urgency_cutoff int default null
+  add column if not exists urgency_cutoff int default none
     check (urgency_cutoff is null or urgency_cutoff in (3, 7, 15, 30, 45));
 
 alter table public.tasks
