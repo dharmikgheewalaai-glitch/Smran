@@ -301,7 +301,7 @@
         </label>
         <label class="field s-3" title="With Urgency on Auto: the task turns urgent when its days left are equal to or less than this."><span>Urgency cutoff</span>
           <select id="urgencyCutoff">
-            <option value="none" selected>None</option>
+            <option value="1" selected>1 day</option>
             <option value="3">3 days</option>
             <option value="7">7 days</option>
             <option value="15">15 days</option>
@@ -318,7 +318,7 @@
         </label>
         <label class="field s-3" title="With Importance on Auto: the task turns important when its days left are equal to or less than this."><span>Importance cutoff</span>
           <select id="importanceCutoff">
-            <option value="none" selected>None</option>
+            <option value="1" selected>1 day</option>
             <option value="7">7 days</option>
             <option value="15">15 days</option>
             <option value="30">30 days</option>
@@ -326,7 +326,7 @@
             <option value="60">60 days</option>
           </select>
         </label>
-        <p class="hint s-12">Auto: a task turns urgent or important when its days left are equal to or less than the cutoff. None means it never changes by itself.</p>
+        <p class="hint s-12">Auto: a task turns urgent or important when its days left are equal to or less than the cutoff.</p>
 
         <button id="saveBtn" class="btn loud s-12" type="submit">Add Task</button>
         <button id="cancelEdit" class="btn ghost s-12 hidden" type="button">Cancel edit</button>
@@ -551,21 +551,21 @@ function complete(t) {
 /* ---------- matrix ---------- */
 // Auto = whole days left (same number the countdown shows) is equal to or less than the cutoff.
 // 3d 5h left counts as 3 days. Overdue tasks have negative days left, so they always pass.
-// Cutoff null = "None": never changes by itself. Cutoff missing (database not updated yet) = default.
+// A cutoff missing from the row (database not updated yet) counts as the default, 1 day.
 const daysLeft = (t) => (new Date(t.deadline) - Date.now()) / 864e5;
 function autoHit(t, cutoff, dflt) {
-  const c = cutoff === undefined ? dflt : cutoff;
-  return c !== null && Math.floor(daysLeft(t)) <= c;
+  const c = cutoff ?? dflt;
+  return Math.floor(daysLeft(t)) <= c;
 }
 function isUrgent(t) {
   if (t.urgency === "urgent") return true;
   if (t.urgency === "normal") return false;
-  return autoHit(t, t.urgency_cutoff, null);
+  return autoHit(t, t.urgency_cutoff, 1);
 }
 function isImportant(t) {
   if (t.importance === "important") return true;
   if (t.importance === "normal") return false;
-  return autoHit(t, t.importance_cutoff, null);
+  return autoHit(t, t.importance_cutoff, 1);
 }
 function quadOf(t) {
   const u = isUrgent(t), i = isImportant(t);
@@ -801,8 +801,8 @@ function syncForm() {
 ["repeat", "urgency", "importance"].forEach((id) => { $(id).onchange = syncForm; });
 syncForm();
 
-const cutoffValue = (v, dflt) => (v === undefined ? String(dflt) : v === null ? "none" : String(v));
-const cutoffOf = (id) => ($(id).value === "none" ? null : parseInt($(id).value, 10));
+const cutoffValue = (v) => String(v ?? 1);
+const cutoffOf = (id) => parseInt($(id).value, 10);
 
 // ISO string -> value for <input type="datetime-local"> in local time
 function toLocalInput(iso) {
@@ -819,9 +819,9 @@ function startEdit(t) {
   $("repeat").value = t.repeat;
   $("everyDays").value = t.every_days || 1;
   $("urgency").value = t.urgency || "auto";
-  $("urgencyCutoff").value = cutoffValue(t.urgency_cutoff, "none");
+  $("urgencyCutoff").value = cutoffValue(t.urgency_cutoff);
   $("importance").value = t.importance || "auto";
-  $("importanceCutoff").value = cutoffValue(t.importance_cutoff, "none");
+  $("importanceCutoff").value = cutoffValue(t.importance_cutoff);
   syncForm();
   $("saveBtn").textContent = "Save changes";
   $("cancelEdit").classList.remove("hidden");
