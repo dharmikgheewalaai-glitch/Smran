@@ -785,6 +785,7 @@ function render() {
   done.forEach((t) => dbox.append(taskCard(t)));
 
   checkAudio();
+  if (!editingId && !dueTouched) setDueNow();
 }
 
 /* ---------- add and edit ---------- */
@@ -811,6 +812,15 @@ function toLocalInput(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+// Due starts at the current time. It follows the clock until you pick a date yourself.
+let dueTouched = false;
+function setDueNow() {
+  $("deadline").value = toLocalInput(new Date());
+  dueTouched = false;
+}
+$("deadline").addEventListener("input", () => { dueTouched = true; });
+setDueNow();
+
 function startEdit(t) {
   editingId = t.id;
   $("title").value = t.title;
@@ -834,6 +844,7 @@ function stopEdit() {
   editingId = null;
   $("add").reset();
   syncForm();
+  setDueNow();
   $("saveBtn").textContent = "Add Task";
   $("cancelEdit").classList.add("hidden");
   setMsg($("appMsg"), "");
